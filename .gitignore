@@ -29,3 +29,8 @@ replay_pid*
 
 # macOS
 .DS_Store
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
