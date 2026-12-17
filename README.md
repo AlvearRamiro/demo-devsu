@@ -68,4 +68,15 @@ curl -i localhost:8080/api/v1/customers -H 'Content-Type: application/json' -d '
 
 The list returns `page`, `size`, `totalItems` and `items`. Every error has a stable `code`: `VALIDATION_FAILED` (400), `CUSTOMER_NOT_FOUND` (404), `ID_NUMBER_ALREADY_REGISTERED` (409), `INTERNAL_ERROR` (500) or `REQUEST_TIMEOUT` (504).
 
-The API has no authentication yet, so do not expose it publicly.
+## Health and metrics
+
+| Path | Use |
+| --- | --- |
+| `/actuator/health` | Overall status: `UP` or `DOWN`, without details |
+| `/actuator/health/liveness` | Whether the app is running; restart it when this fails |
+| `/actuator/health/readiness` | Whether it can serve requests, database included; stop sending traffic when this fails |
+| `/actuator/prometheus` | Metrics for Prometheus: requests, JVM, database connections; all tagged `application="demo"` |
+
+Docker Compose uses the readiness check, so `docker compose ps` shows the app as `healthy` once it can serve requests.
+
+The API has no authentication yet, so do not expose it publicly. The same applies to `/actuator/prometheus`.
