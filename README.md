@@ -19,10 +19,10 @@ docker compose up --build
 In another terminal, check that it responds:
 
 ```sh
-curl localhost:8080/hello
+curl localhost:8080/api/v1/customers
 ```
 
-It should return `Hello World`. Press `Ctrl+C` to stop it. Data is kept between runs; to delete it, run `docker compose down -v`.
+It should return an empty page: `{"page":0,"size":20,"totalItems":0,"items":[]}`. Press `Ctrl+C` to stop it. Data is kept between runs; to delete it, run `docker compose down -v`.
 
 ## Run from source
 
