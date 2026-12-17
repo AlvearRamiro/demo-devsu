@@ -1,0 +1,70 @@
+package com.devsu.demo.customer.application.service;
+
+import com.devsu.demo.customer.application.command.CreateCustomerCommand;
+import com.devsu.demo.customer.application.command.UpdateCustomerCommand;
+import com.devsu.demo.customer.application.exception.CustomerNotFoundException;
+import com.devsu.demo.customer.application.mapper.PersonCommandMapper;
+import com.devsu.demo.customer.application.port.out.CustomerRepositoryPort;
+import com.devsu.demo.customer.application.port.out.PasswordHasherPort;
+import com.devsu.demo.customer.application.query.CustomerPage;
+import com.devsu.demo.customer.application.usecase.CustomerUseCases;
+import com.devsu.demo.customer.domain.enums.CustomerStatus;
+import com.devsu.demo.customer.domain.model.Customer;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(rollbackFor = Exception.class)
+public class CustomerUseCasesService implements CustomerUseCases {
+
+    private final CustomerRepositoryPort customers;
+    private final PasswordHasherPort passwordHasher;
+
+    public CustomerUseCasesService(CustomerRepositoryPort customers, PasswordHasherPort passwordHasher) {
+        this.customers = customers;
+        this.passwordHasher = passwordHasher;
+    }
+
+    @Override
+    public Customer create(CreateCustomerCommand command) {
+        Customer customer = new Customer(
+                UUID.randomUUID(),
+                PersonCommandMapper.toPerson(UUID.randomUUID(), command.person()),
+                passwordHasher.hash(command.password()),
+                CustomerStatus.ACTIVE);
+        customers.save(customer);
+        return customer;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Customer get(UUID customerId) {
+        return customers.findById(customerId)
+                .orElseThrow(() -> new CustomerNotFoundException(customerId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CustomerPage list(int page, int size) {
+        return customers.findAll(page, size);
+    }
+
+    @Override
+    public Customer update(UpdateCustomerCommand command) {
+        Customer current = get(command.customerId());
+        Customer updated = current.withPersonAndStatus(
+                PersonCommandMapper.toPerson(current.person().id(), command.person()), command.status());
+        if (command.newPassword().isPresent()) {
+            updated = updated.withPasswordHash(passwordHasher.hash(command.newPassword().get()));
+        }
+        customers.save(updated);
+        return updated;
+    }
+
+    @Override
+    public void delete(UUID customerId) {
+        get(customerId);
+        customers.deleteById(customerId);
+    }
+}

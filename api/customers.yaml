@@ -1,0 +1,263 @@
+openapi: 3.0.3
+info:
+  title: Demo API - Customers
+  version: 1.0.0
+  description: |
+    Manages customers. Passwords are stored hashed and are never returned.
+    Errors follow RFC 9457 (problem details).
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Customers
+
+paths:
+  /api/v1/customers:
+    post:
+      tags: [Customers]
+      operationId: createCustomer
+      summary: Create a customer
+      description: A new customer is always `ACTIVE`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCustomerRequest' }
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/DuplicateIdNumber' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    get:
+      tags: [Customers]
+      operationId: listCustomers
+      summary: List the customers
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, format: int32, minimum: 0, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, format: int32, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: One page of customers, ordered by name
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerPageResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+
+  /api/v1/customers/{customerId}:
+    parameters:
+      - name: customerId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Customers]
+      operationId: getCustomer
+      summary: Get a customer
+      responses:
+        '200':
+          description: The customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    put:
+      tags: [Customers]
+      operationId: updateCustomer
+      summary: Replace the details of a customer
+      description: Without a password, the current one is kept.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCustomerRequest' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/DuplicateIdNumber' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    delete:
+      tags: [Customers]
+      operationId: deleteCustomer
+      summary: Delete a customer
+      responses:
+        '204':
+          description: Deleted
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+
+components:
+  responses:
+    ValidationFailed:
+      description: The request is not valid (`VALIDATION_FAILED`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Bad Request
+            status: 400
+            detail: Invalid request content.
+            code: VALIDATION_FAILED
+            errors: ['phone must look like +573119876543']
+    NotFound:
+      description: The customer does not exist (`CUSTOMER_NOT_FOUND`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Not Found
+            status: 404
+            detail: Customer 7ea78f0c-5e65-4183-bff5-ab552e373d6e not found
+            code: CUSTOMER_NOT_FOUND
+    DuplicateIdNumber:
+      description: The ID number is already registered (`ID_NUMBER_ALREADY_REGISTERED`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Conflict
+            status: 409
+            detail: The ID number is already registered
+            code: ID_NUMBER_ALREADY_REGISTERED
+    UnexpectedError:
+      description: Unexpected error. The detail never exposes internals (`INTERNAL_ERROR`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Unexpected error
+            status: 500
+            detail: An unexpected error occurred. Try again later.
+            code: INTERNAL_ERROR
+    Timeout:
+      description: The database took too long to answer (`REQUEST_TIMEOUT`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Request timed out
+            status: 504
+            detail: The request took too long. Try again later.
+            code: REQUEST_TIMEOUT
+
+  schemas:
+    Gender:
+      type: string
+      enum: [MALE, FEMALE, OTHER]
+    CustomerStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE]
+
+    CustomerDetails:
+      type: object
+      description: The fields shared by the requests and the response.
+      x-parent: true
+      required: [idNumber, name, gender, age, address, phone]
+      properties:
+        idNumber:
+          type: string
+          description: Unique per customer. Text, so leading zeros are kept.
+          pattern: '^[0-9]{5,20}$'
+          x-pattern-message: must have between 5 and 20 digits
+          example: '0912345678'
+        name:
+          type: string
+          maxLength: 120
+          pattern: '^.*\S.*$'
+          x-pattern-message: must not be blank
+          example: Ana Torres
+        gender: { $ref: '#/components/schemas/Gender' }
+        age: { type: integer, format: int32, minimum: 0, maximum: 150, example: 30 }
+        address:
+          type: string
+          maxLength: 255
+          pattern: '^.*\S.*$'
+          x-pattern-message: must not be blank
+          example: Main St 1
+        phone:
+          type: string
+          description: International format, without spaces.
+          pattern: '^\+[1-9][0-9]{7,14}$'
+          x-pattern-message: must look like +573119876543
+          example: '+573119876543'
+
+    CreateCustomerRequest:
+      allOf:
+        - $ref: '#/components/schemas/CustomerDetails'
+        - type: object
+          required: [password]
+          properties:
+            password: { $ref: '#/components/schemas/Password' }
+
+    UpdateCustomerRequest:
+      allOf:
+        - $ref: '#/components/schemas/CustomerDetails'
+        - type: object
+          required: [status]
+          properties:
+            password: { $ref: '#/components/schemas/Password' }
+            status: { $ref: '#/components/schemas/CustomerStatus' }
+
+    Password:
+      type: string
+      format: password
+      description: At least 8 characters and at most 72 bytes.
+      example: change-me-please
+
+    CustomerResponse:
+      allOf:
+        - $ref: '#/components/schemas/CustomerDetails'
+        - type: object
+          required: [customerId, status]
+          properties:
+            customerId: { type: string, format: uuid }
+            status: { $ref: '#/components/schemas/CustomerStatus' }
+
+    CustomerPageResponse:
+      type: object
+      required: [page, size, totalItems, items]
+      properties:
+        page: { type: integer, format: int32, example: 0 }
+        size: { type: integer, format: int32, example: 20 }
+        totalItems: { type: integer, format: int64, description: Customers in every page, example: 50 }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CustomerResponse' }
+
+    Problem:
+      type: object
+      description: RFC 9457 problem details, with a stable `code` that does not depend on the text.
+      required: [title, status, code]
+      properties:
+        title: { type: string }
+        status: { type: integer, format: int32 }
+        detail: { type: string }
+        code: { type: string, example: CUSTOMER_NOT_FOUND }
+        instance: { type: string }
+        errors:
+          type: array
+          description: The invalid fields, only when the body is not valid.
+          items: { type: string }
