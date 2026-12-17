@@ -16,3 +16,20 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true # /actuator/health/liveness and /actuator/health/readiness
+      group:
+        readiness:
+          # Without the database the app cannot serve requests, but restarting it would not help
+          include: readinessState, db
+  metrics:
+    tags:
+      application: ${spring.application.name}

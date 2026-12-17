@@ -24,6 +24,12 @@ services:
       SPRING_DATASOURCE_PASSWORD: demo
     ports:
       - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "localhost:8080/actuator/health/readiness"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
     depends_on:
       db:
         condition: service_healthy
