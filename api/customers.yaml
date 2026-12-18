@@ -42,17 +42,18 @@ paths:
       parameters:
         - name: page
           in: query
-          schema: { type: integer, format: int32, minimum: 0, default: 0 }
+          description: Starts at 0. A negative page is read as 0.
+          schema: { type: integer, format: int32, default: 0 }
         - name: size
           in: query
-          schema: { type: integer, format: int32, minimum: 1, maximum: 100, default: 20 }
+          description: Between 1 and 100. A smaller size is read as 20, and a larger one as 100.
+          schema: { type: integer, format: int32, default: 20 }
       responses:
         '200':
           description: One page of customers, ordered by name
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CustomerPageResponse' }
-        '400': { $ref: '#/components/responses/ValidationFailed' }
         '500': { $ref: '#/components/responses/UnexpectedError' }
         '504': { $ref: '#/components/responses/Timeout' }
 
@@ -66,13 +67,13 @@ paths:
       tags: [Customers]
       operationId: getCustomer
       summary: Get a customer
+      description: An id that is not a UUID is answered as a customer that does not exist.
       responses:
         '200':
           description: The customer
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CustomerResponse' }
-        '400': { $ref: '#/components/responses/ValidationFailed' }
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/UnexpectedError' }
         '504': { $ref: '#/components/responses/Timeout' }
@@ -101,11 +102,13 @@ paths:
       tags: [Customers]
       operationId: deleteCustomer
       summary: Delete a customer
+      description: A customer that has accounts cannot be deleted.
       responses:
         '204':
           description: Deleted
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/CustomerHasAccounts' }
         '500': { $ref: '#/components/responses/UnexpectedError' }
         '504': { $ref: '#/components/responses/Timeout' }
 
@@ -142,6 +145,16 @@ components:
             status: 409
             detail: The ID number is already registered
             code: ID_NUMBER_ALREADY_REGISTERED
+    CustomerHasAccounts:
+      description: The customer has accounts, so it cannot be deleted (`CUSTOMER_HAS_ACCOUNTS`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Conflict
+            status: 409
+            detail: The customer has accounts, so it cannot be deleted
+            code: CUSTOMER_HAS_ACCOUNTS
     UnexpectedError:
       description: Unexpected error. The detail never exposes internals (`INTERNAL_ERROR`)
       content:

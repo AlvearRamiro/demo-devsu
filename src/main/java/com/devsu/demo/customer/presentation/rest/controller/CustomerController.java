@@ -8,6 +8,7 @@ import com.devsu.demo.customer.presentation.rest.generated.model.CustomerPageRes
 import com.devsu.demo.customer.presentation.rest.generated.model.CustomerResponse;
 import com.devsu.demo.customer.presentation.rest.generated.model.UpdateCustomerRequest;
 import com.devsu.demo.customer.presentation.rest.mapper.CustomerRestMapper;
+import com.devsu.demo.shared.presentation.rest.Paging;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -39,7 +40,8 @@ class CustomerController implements CustomersApi {
 
     @Override
     public ResponseEntity<CustomerPageResponse> listCustomers(Integer page, Integer size) {
-        return ResponseEntity.ok(CustomerRestMapper.toResponse(customerUseCases.list(page, size)));
+        return ResponseEntity.ok(CustomerRestMapper.toResponse(
+                customerUseCases.list(Paging.page(page), Paging.size(size))));
     }
 
     @Override
@@ -48,7 +50,6 @@ class CustomerController implements CustomersApi {
         return ResponseEntity.ok(CustomerRestMapper.toResponse(customer));
     }
 
-    // The generated route only produces problem+json, so it would reject clients that accept only JSON
     @Override
     @DeleteMapping(PATH_DELETE_CUSTOMER)
     public ResponseEntity<Void> deleteCustomer(UUID customerId) {

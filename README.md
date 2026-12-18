@@ -66,7 +66,70 @@ curl -i localhost:8080/api/v1/customers -H 'Content-Type: application/json' -d '
 - `phone`: international format, such as `+573119876543`, without spaces
 - `status`: `ACTIVE`, `INACTIVE`; a new customer is always `ACTIVE`, and only `PUT` can change it
 
-The list returns `page`, `size`, `totalItems` and `items`. Every error has a stable `code`: `VALIDATION_FAILED` (400), `CUSTOMER_NOT_FOUND` (404), `ID_NUMBER_ALREADY_REGISTERED` (409), `INTERNAL_ERROR` (500) or `REQUEST_TIMEOUT` (504).
+The list returns `page`, `size`, `totalItems` and `items`. `GET` requests are not rejected: a negative `page` is read as 0, a `size` below 1 as 20 and above 100 as 100, and an id that is not a UUID gets a 404, like an id that does not exist. Every error has a stable `code`: `VALIDATION_FAILED` (400), `CUSTOMER_NOT_FOUND` (404), `ID_NUMBER_ALREADY_REGISTERED` (409), `INTERNAL_ERROR` (500) or `REQUEST_TIMEOUT` (504).
+
+## Account API
+
+The contract is [`api/accounts.yaml`](api/accounts.yaml). Each account belongs to one customer.
+
+| Method | Path | Action |
+| --- | --- | --- |
+| `POST` | `/api/v1/accounts` | Open an account for a customer |
+| `GET` | `/api/v1/accounts?customerId=...&page=0&size=20` | List accounts by number; `customerId` is optional |
+| `GET` | `/api/v1/accounts/{accountId}` | Get one account |
+| `PUT` | `/api/v1/accounts/{accountId}` | Change the `type` or the `status` |
+
+```sh
+curl -i localhost:8080/api/v1/accounts -H 'Content-Type: application/json' -d '{
+  "customerId": "<the customerId returned when creating the customer>",
+  "accountNumber": "478758",
+  "type": "SAVINGS",
+  "initialBalance": 2000.00
+}'
+```
+
+- `accountNumber`: 6 to 20 digits, unique, sent as text to keep leading zeros
+- `type`: `SAVINGS`, `CHECKING`
+- `initialBalance`: not negative, at most 2 decimals; it cannot change after the account is opened
+- `status`: `ACTIVE`, `INACTIVE`; a new account is always `ACTIVE`
+
+Accounts cannot be deleted; set them `INACTIVE` instead. As a result, a customer that has accounts cannot be deleted either.
+
+New errors: `ACCOUNT_NOT_FOUND` (404), `CUSTOMER_NOT_FOUND` (404, when opening an account for a customer that does not exist), `ACCOUNT_NUMBER_ALREADY_REGISTERED` (409) and `CUSTOMER_HAS_ACCOUNTS` (409).
+
+## Movements
+
+Also in [`api/accounts.yaml`](api/accounts.yaml). A movement is a deposit or a withdrawal, and it changes the balance of the account at once. Movements cannot be changed or deleted: a mistake is fixed with an opposite movement.
+
+| Method | Path | Action |
+| --- | --- | --- |
+| `POST` | `/api/v1/movements` | Record a movement |
+| `GET` | `/api/v1/movements?accountId=...&page=0&size=20` | List movements, newest first; `accountId` is optional |
+| `GET` | `/api/v1/movements/{movementId}` | Get one movement |
+
+```sh
+curl -i localhost:8080/api/v1/movements -H 'Content-Type: application/json' -d '{
+  "accountId": "<the accountId returned when opening the account>",
+  "amount": -575
+}'
+```
+
+- `amount`: positive for a deposit, negative for a withdrawal; not 0, at most 2 decimals. The response also gives the `type` (`DEPOSIT` or `WITHDRAWAL`) and the `balance` after the movement
+- A withdrawal larger than the balance is rejected with `INSUFFICIENT_BALANCE` (409), and an `INACTIVE` account accepts no movements: `ACCOUNT_INACTIVE` (409)
+- Two movements on the same account at the same time are applied one after the other, so the balance is never wrong
+
+The accounts now also return their current `balance`.
+
+## Project structure
+
+Each business area is a module with the same four layers. Modules do not use each other's classes, and `ArchitectureTest` checks it. To open an account, `account` calls `GET /api/v1/customers/{id}` over HTTP, as it would if customers were a separate service. The URL is `clients.customer.base-url`, by default this same app, and can be changed with `CLIENTS_CUSTOMER_BASE_URL`. If customers do not answer within 5 seconds, opening an account fails with `CUSTOMER_SERVICE_UNAVAILABLE` (503).
+
+```
+com.devsu.demo
+├── customer/   domain, application, infrastructure, presentation
+├── account/    the same layers; asks the customer API over HTTP whether a customer exists
+└── shared/     what every module uses, such as the error handler and the error codes
+```
 
 ## Health and metrics
 

@@ -38,33 +38,36 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// Spring interfaces and DTOs generated from the OpenAPI contract
-def generatedPackage = 'com.devsu.demo.customer.presentation.rest.generated'
+def contracts = [customers: 'customer', accounts: 'account']
 
-openApiGenerate {
-    generatorName = 'spring'
-    inputSpec = file('api/customers.yaml').path
-    outputDir = layout.buildDirectory.dir('generated/openapi').get().asFile.path
-    apiPackage = generatedPackage
-    modelPackage = "${generatedPackage}.model"
-    globalProperties = [apis: '', models: '']
-    configOptions = [
-            interfaceOnly             : 'true',
-            skipDefaultInterface      : 'true',
-            useSpringBoot3            : 'true',
-            useTags                   : 'true',
-            useBeanValidation         : 'true',
-            useSpringBuiltInValidation: 'true',
-            documentationProvider     : 'none',
-            annotationLibrary         : 'none',
-            openApiNullable           : 'false',
-            hideGenerationTimestamp   : 'true',
-            sourceFolder              : 'src/main/java'
-    ]
+def generateTasks = contracts.collect { contract, module ->
+    def generatedPackage = "com.devsu.demo.${module}.presentation.rest.generated"
+    tasks.register("generate${contract.capitalize()}Api", org.openapitools.generator.gradle.plugin.tasks.GenerateTask) {
+        generatorName = 'spring'
+        inputSpec = file("api/${contract}.yaml").path
+        outputDir = layout.buildDirectory.dir("generated/openapi/${contract}").get().asFile.path
+        apiPackage = generatedPackage
+        modelPackage = "${generatedPackage}.model"
+        globalProperties = [apis: '', models: '']
+        configOptions = [
+                interfaceOnly             : 'true',
+                skipDefaultInterface      : 'true',
+                useSpringBoot3            : 'true',
+                useTags                   : 'true',
+                useBeanValidation         : 'true',
+                useSpringBuiltInValidation: 'true',
+                documentationProvider     : 'none',
+                annotationLibrary         : 'none',
+                openApiNullable           : 'false',
+                hideGenerationTimestamp   : 'true',
+                sourceFolder              : 'src/main/java'
+        ]
+    }
 }
 
-sourceSets.main.java.srcDir(
-        files(layout.buildDirectory.dir('generated/openapi/src/main/java')).builtBy(tasks.named('openApiGenerate')))
+generateTasks.each { task ->
+    sourceSets.main.java.srcDir(files(task.map { "${it.outputDir.get()}/src/main/java" }).builtBy(task))
+}
 
 tasks.named('test') {
     useJUnitPlatform()

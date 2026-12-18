@@ -37,6 +37,14 @@ class ArchitectureTest {
                     .should().dependOnClassesThat().resideInAPackage("..infrastructure..");
 
     @ArchTest
+    static final ArchRule accountDoesNotDependOnCustomer = noClasses().that().resideInAPackage("com.devsu.demo.account..")
+            .should().dependOnClassesThat().resideInAPackage("com.devsu.demo.customer..");
+
+    @ArchTest
+    static final ArchRule customerDoesNotDependOnAccount = noClasses().that().resideInAPackage("com.devsu.demo.customer..")
+            .should().dependOnClassesThat().resideInAPackage("com.devsu.demo.account..");
+
+    @ArchTest
     static final ArchRule infrastructureDoesNotDependOnPresentation =
             noClasses().that().resideInAPackage("..infrastructure..")
                     .should().dependOnClassesThat().resideInAPackage("..presentation..");

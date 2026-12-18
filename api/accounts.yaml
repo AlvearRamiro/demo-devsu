@@ -1,0 +1,380 @@
+openapi: 3.0.3
+info:
+  title: Demo API - Accounts
+  version: 1.0.0
+  description: |
+    Manages the bank accounts of the customers and their movements.
+    Errors follow RFC 9457 (problem details).
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Accounts
+  - name: Movements
+
+paths:
+  /api/v1/accounts:
+    post:
+      tags: [Accounts]
+      operationId: createAccount
+      summary: Open an account for a customer
+      description: A new account is always `ACTIVE`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAccountRequest' }
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/CustomerNotFound' }
+        '409': { $ref: '#/components/responses/DuplicateAccountNumber' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '503': { $ref: '#/components/responses/CustomerServiceUnavailable' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    get:
+      tags: [Accounts]
+      operationId: listAccounts
+      summary: List the accounts
+      parameters:
+        - name: customerId
+          in: query
+          description: Only the accounts of this customer. A value that is not a UUID matches no account.
+          schema: { type: string }
+        - name: page
+          in: query
+          description: Starts at 0. A negative page is read as 0.
+          schema: { type: integer, format: int32, default: 0 }
+        - name: size
+          in: query
+          description: Between 1 and 100. A smaller size is read as 20, and a larger one as 100.
+          schema: { type: integer, format: int32, default: 20 }
+      responses:
+        '200':
+          description: One page of accounts, ordered by account number
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountPageResponse' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+
+  /api/v1/accounts/{accountId}:
+    parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Accounts]
+      operationId: getAccount
+      summary: Get an account
+      description: An id that is not a UUID is answered as an account that does not exist.
+      responses:
+        '200':
+          description: The account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountResponse' }
+        '404': { $ref: '#/components/responses/AccountNotFound' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    put:
+      tags: [Accounts]
+      operationId: updateAccount
+      summary: Change the type or the status of an account
+      description: The number, the owner and the initial balance cannot change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateAccountRequest' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/AccountNotFound' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+
+  /api/v1/movements:
+    post:
+      tags: [Movements]
+      operationId: createMovement
+      summary: Record a deposit or a withdrawal
+      description: |
+        A positive amount is a deposit and a negative one a withdrawal. The balance of the account changes at once.
+        Only `ACTIVE` accounts accept movements, and the balance can never go below 0.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateMovementRequest' }
+      responses:
+        '201':
+          description: Recorded
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovementResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/AccountNotFound' }
+        '409': { $ref: '#/components/responses/MovementRejected' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    get:
+      tags: [Movements]
+      operationId: listMovements
+      summary: List the movements
+      parameters:
+        - name: accountId
+          in: query
+          description: Only the movements of this account. A value that is not a UUID matches no movement.
+          schema: { type: string }
+        - name: page
+          in: query
+          description: Starts at 0. A negative page is read as 0.
+          schema: { type: integer, format: int32, default: 0 }
+        - name: size
+          in: query
+          description: Between 1 and 100. A smaller size is read as 20, and a larger one as 100.
+          schema: { type: integer, format: int32, default: 20 }
+      responses:
+        '200':
+          description: One page of movements, newest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovementPageResponse' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+
+  /api/v1/movements/{movementId}:
+    get:
+      tags: [Movements]
+      operationId: getMovement
+      summary: Get a movement
+      description: An id that is not a UUID is answered as a movement that does not exist.
+      parameters:
+        - name: movementId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The movement
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovementResponse' }
+        '404': { $ref: '#/components/responses/MovementNotFound' }
+        '500': { $ref: '#/components/responses/UnexpectedError' }
+        '504': { $ref: '#/components/responses/Timeout' }
+
+components:
+  responses:
+    AccountNotFound:
+      description: The account does not exist (`ACCOUNT_NOT_FOUND`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Not Found
+            status: 404
+            detail: Account 3f1c2a9e-8b7d-4c6e-9a5f-1b2c3d4e5f60 not found
+            code: ACCOUNT_NOT_FOUND
+    CustomerNotFound:
+      description: The customer of the account does not exist (`CUSTOMER_NOT_FOUND`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Not Found
+            status: 404
+            detail: Customer 7ea78f0c-5e65-4183-bff5-ab552e373d6e not found
+            code: CUSTOMER_NOT_FOUND
+    DuplicateAccountNumber:
+      description: The account number is already registered (`ACCOUNT_NUMBER_ALREADY_REGISTERED`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Conflict
+            status: 409
+            detail: The account number is already registered
+            code: ACCOUNT_NUMBER_ALREADY_REGISTERED
+    MovementNotFound:
+      description: The movement does not exist (`MOVEMENT_NOT_FOUND`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Not Found
+            status: 404
+            detail: Movement 5b9e1c2d-3a4f-4e6b-8c7d-9e0f1a2b3c4d not found
+            code: MOVEMENT_NOT_FOUND
+    MovementRejected:
+      description: The account cannot take the movement (`INSUFFICIENT_BALANCE` or `ACCOUNT_INACTIVE`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Conflict
+            status: 409
+            detail: Insufficient balance
+            code: INSUFFICIENT_BALANCE
+    ValidationFailed:
+      description: The request is not valid (`VALIDATION_FAILED`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Bad Request
+            status: 400
+            detail: Invalid request content.
+            code: VALIDATION_FAILED
+    CustomerServiceUnavailable:
+      description: The customer service did not answer, so the customer could not be checked (`CUSTOMER_SERVICE_UNAVAILABLE`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Service Unavailable
+            status: 503
+            detail: Customers cannot be checked right now. Try again later.
+            code: CUSTOMER_SERVICE_UNAVAILABLE
+    UnexpectedError:
+      description: Unexpected error. The detail never exposes internals (`INTERNAL_ERROR`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Unexpected error
+            status: 500
+            detail: An unexpected error occurred. Try again later.
+            code: INTERNAL_ERROR
+    Timeout:
+      description: The database took too long to answer (`REQUEST_TIMEOUT`)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Request timed out
+            status: 504
+            detail: The request took too long. Try again later.
+            code: REQUEST_TIMEOUT
+
+  schemas:
+    AccountType:
+      type: string
+      enum: [SAVINGS, CHECKING]
+    AccountStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE]
+
+    CreateAccountRequest:
+      type: object
+      required: [customerId, accountNumber, type, initialBalance]
+      properties:
+        customerId: { type: string, format: uuid }
+        accountNumber:
+          type: string
+          description: Unique. Text, so leading zeros are kept.
+          pattern: '^[0-9]{6,20}$'
+          x-pattern-message: must have between 6 and 20 digits
+          example: '478758'
+        type: { $ref: '#/components/schemas/AccountType' }
+        initialBalance:
+          type: number
+          description: At most 2 decimals.
+          minimum: 0
+          example: 2000.00
+
+    UpdateAccountRequest:
+      type: object
+      required: [type, status]
+      properties:
+        type: { $ref: '#/components/schemas/AccountType' }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+
+    AccountResponse:
+      type: object
+      required: [accountId, customerId, accountNumber, type, initialBalance, balance, status]
+      properties:
+        accountId: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        accountNumber: { type: string, example: '478758' }
+        type: { $ref: '#/components/schemas/AccountType' }
+        initialBalance: { type: number, example: 2000.00 }
+        balance: { type: number, description: 'Current balance, after every movement', example: 1425.00 }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+
+    AccountPageResponse:
+      type: object
+      required: [page, size, totalItems, items]
+      properties:
+        page: { type: integer, format: int32, example: 0 }
+        size: { type: integer, format: int32, example: 20 }
+        totalItems: { type: integer, format: int64, description: Accounts in every page, example: 50 }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AccountResponse' }
+
+    MovementType:
+      type: string
+      enum: [DEPOSIT, WITHDRAWAL]
+
+    CreateMovementRequest:
+      type: object
+      required: [accountId, amount]
+      properties:
+        accountId: { type: string, format: uuid }
+        amount:
+          type: number
+          description: Positive for a deposit, negative for a withdrawal. Not 0, at most 2 decimals.
+          example: -575.00
+
+    MovementResponse:
+      type: object
+      required: [movementId, accountId, date, type, amount, balance]
+      properties:
+        movementId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        date: { type: string, format: date-time }
+        type: { $ref: '#/components/schemas/MovementType' }
+        amount: { type: number, description: Negative for a withdrawal, example: -575.00 }
+        balance: { type: number, description: Balance of the account after this movement, example: 1425.00 }
+
+    MovementPageResponse:
+      type: object
+      required: [page, size, totalItems, items]
+      properties:
+        page: { type: integer, format: int32, example: 0 }
+        size: { type: integer, format: int32, example: 20 }
+        totalItems: { type: integer, format: int64, description: Movements in every page, example: 50 }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/MovementResponse' }
+
+    Problem:
+      type: object
+      description: RFC 9457 problem details, with a stable `code` that does not depend on the text.
+      required: [title, status, code]
+      properties:
+        title: { type: string }
+        status: { type: integer, format: int32 }
+        detail: { type: string }
+        code: { type: string, example: ACCOUNT_NOT_FOUND }
+        instance: { type: string }
+        errors:
+          type: array
+          description: The invalid fields, only when the body is not valid.
+          items: { type: string }
