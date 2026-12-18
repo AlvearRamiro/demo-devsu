@@ -1,0 +1,67 @@
+package com.devsu.demo.account.application.service;
+
+import com.devsu.demo.account.application.command.CreateAccountCommand;
+import com.devsu.demo.account.application.command.UpdateAccountCommand;
+import com.devsu.demo.account.application.exception.AccountCustomerNotFoundException;
+import com.devsu.demo.account.application.exception.AccountNotFoundException;
+import com.devsu.demo.account.application.port.out.AccountRepositoryPort;
+import com.devsu.demo.account.application.port.out.CustomerLookupPort;
+import com.devsu.demo.account.application.query.AccountPage;
+import com.devsu.demo.account.application.usecase.AccountUseCases;
+import com.devsu.demo.account.domain.enums.AccountStatus;
+import com.devsu.demo.account.domain.model.Account;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(rollbackFor = Exception.class)
+public class AccountUseCasesService implements AccountUseCases {
+
+    private final AccountRepositoryPort accounts;
+    private final CustomerLookupPort customers;
+
+    public AccountUseCasesService(AccountRepositoryPort accounts, CustomerLookupPort customers) {
+        this.accounts = accounts;
+        this.customers = customers;
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public Account create(CreateAccountCommand command) {
+        if (!customers.exists(command.customerId())) {
+            throw new AccountCustomerNotFoundException(command.customerId());
+        }
+        Account account = new Account(
+                UUID.randomUUID(),
+                command.accountNumber(),
+                command.type(),
+                command.initialBalance(),
+                AccountStatus.ACTIVE,
+                command.customerId());
+        accounts.save(account);
+        return account;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Account get(UUID accountId) {
+        return accounts.findById(accountId)
+                .orElseThrow(() -> new AccountNotFoundException(accountId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AccountPage list(Optional<UUID> customerId, int page, int size) {
+        return accounts.findAll(customerId, page, size);
+    }
+
+    @Override
+    public Account update(UpdateAccountCommand command) {
+        Account updated = get(command.accountId()).withTypeAndStatus(command.type(), command.status());
+        accounts.save(updated);
+        return updated;
+    }
+}

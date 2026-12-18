@@ -1,5 +1,6 @@
 package com.devsu.demo.customer.infrastructure.persistence.jpa.adapter;
 
+import com.devsu.demo.customer.application.exception.CustomerHasAccountsException;
 import com.devsu.demo.customer.application.exception.DuplicateIdNumberException;
 import com.devsu.demo.customer.application.port.out.CustomerRepositoryPort;
 import com.devsu.demo.customer.application.query.CustomerPage;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Repository;
 class CustomerRepositoryAdapter implements CustomerRepositoryPort {
 
     private static final String UNIQUE_ID_NUMBER_CONSTRAINT = "uk_person_id_number";
+    private static final String ACCOUNT_CUSTOMER_FOREIGN_KEY = "fk_account_customer";
     private static final Sort BY_NAME = Sort.by("person.name", "id");
 
     private final SpringDataCustomerRepository springDataRepository;
@@ -30,10 +32,9 @@ class CustomerRepositoryAdapter implements CustomerRepositoryPort {
     @Override
     public void save(Customer customer) {
         try {
-            // Flush now so a duplicate ID number is reported here and not at commit
             springDataRepository.saveAndFlush(CustomerMapper.toEntity(customer));
         } catch (DataIntegrityViolationException exception) {
-            if (isDuplicateIdNumber(exception)) {
+            if (hasConstraint(exception, UNIQUE_ID_NUMBER_CONSTRAINT)) {
                 throw new DuplicateIdNumberException();
             }
             throw exception;
@@ -54,11 +55,19 @@ class CustomerRepositoryAdapter implements CustomerRepositoryPort {
 
     @Override
     public void deleteById(UUID customerId) {
-        springDataRepository.deleteById(customerId);
+        try {
+            springDataRepository.deleteById(customerId);
+            springDataRepository.flush();
+        } catch (DataIntegrityViolationException exception) {
+            if (hasConstraint(exception, ACCOUNT_CUSTOMER_FOREIGN_KEY)) {
+                throw new CustomerHasAccountsException();
+            }
+            throw exception;
+        }
     }
 
-    private static boolean isDuplicateIdNumber(DataIntegrityViolationException exception) {
+    private static boolean hasConstraint(DataIntegrityViolationException exception, String constraint) {
         return exception.getCause() instanceof ConstraintViolationException violation
-                && UNIQUE_ID_NUMBER_CONSTRAINT.equals(violation.getConstraintName());
+                && constraint.equals(violation.getConstraintName());
     }
 }

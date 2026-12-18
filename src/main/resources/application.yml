@@ -17,6 +17,13 @@ spring:
     hibernate:
       ddl-auto: validate
 
+clients:
+  customer:
+    # The customer API; this same app unless overridden with CLIENTS_CUSTOMER_BASE_URL
+    base-url: http://localhost:${local.server.port:${server.port:8080}}
+    connect-timeout: 2s
+    read-timeout: 5s
+
 management:
   endpoints:
     web:

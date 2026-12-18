@@ -17,7 +17,6 @@ import com.devsu.demo.customer.presentation.rest.generated.model.UpdateCustomerR
 import java.util.Optional;
 import java.util.UUID;
 
-/** Converts between the classes generated from the OpenAPI contract and the application. */
 public final class CustomerRestMapper {
 
     private CustomerRestMapper() {

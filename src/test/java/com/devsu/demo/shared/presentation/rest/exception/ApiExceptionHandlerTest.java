@@ -1,4 +1,4 @@
-package com.devsu.demo.customer.presentation.rest.exception;
+package com.devsu.demo.shared.presentation.rest.exception;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItems;
@@ -6,13 +6,18 @@ import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.devsu.demo.account.application.exception.CustomerLookupFailedException;
+import com.devsu.demo.account.application.usecase.AccountUseCases;
+import com.devsu.demo.account.application.usecase.MovementUseCases;
 import com.devsu.demo.customer.application.exception.CustomerNotFoundException;
 import com.devsu.demo.customer.application.exception.DuplicateIdNumberException;
 import com.devsu.demo.customer.application.usecase.CustomerUseCases;
@@ -42,6 +47,12 @@ class ApiExceptionHandlerTest {
 
     @MockitoBean
     private CustomerUseCases customerUseCases;
+
+    @MockitoBean
+    private AccountUseCases accountUseCases;
+
+    @MockitoBean
+    private MovementUseCases movementUseCases;
 
     @Test
     void returnsNotFoundWhenTheCustomerDoesNotExist() throws Exception {
@@ -112,14 +123,44 @@ class ApiExceptionHandlerTest {
 
     @Test
     void addsACodeToTheErrorsCreatedBySpring() throws Exception {
-        mockMvc.perform(get("/api/v1/customers/not-a-uuid"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
-        mockMvc.perform(get("/api/v1/customers?size=0"))
+        mockMvc.perform(delete("/api/v1/customers/not-a-uuid"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
         mockMvc.perform(patch("/api/v1/customers"))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
+    }
+
+    @Test
+    void answersAGetWithAnIdThatIsNotAUuidAsNotFound() throws Exception {
+        mockMvc.perform(get("/api/v1/customers/not-a-uuid"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("CUSTOMER_NOT_FOUND"))
+                .andExpect(jsonPath("$.detail").value("Customer not-a-uuid not found"));
+        mockMvc.perform(get("/api/v1/accounts/not-a-uuid"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"))
+                .andExpect(jsonPath("$.detail").value("Account not-a-uuid not found"));
+        mockMvc.perform(get("/api/v1/movements/not-a-uuid"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("MOVEMENT_NOT_FOUND"))
+                .andExpect(jsonPath("$.detail").value("Movement not-a-uuid not found"));
+        mockMvc.perform(put("/api/v1/accounts/not-a-uuid").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\": \"SAVINGS\", \"status\": \"ACTIVE\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    }
+
+    @Test
+    void returnsServiceUnavailableWhenCustomersCannotBeChecked() throws Exception {
+        when(accountUseCases.create(any()))
+                .thenThrow(new CustomerLookupFailedException("The customer service did not answer", null));
+
+        mockMvc.perform(post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"customerId": "%s", "accountNumber": "478758", "type": "SAVINGS", "initialBalance": 10}
+                        """.formatted(UUID.randomUUID())))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("CUSTOMER_SERVICE_UNAVAILABLE"))
+                .andExpect(jsonPath("$.detail").value("Customers cannot be checked right now. Try again later."));
     }
 }

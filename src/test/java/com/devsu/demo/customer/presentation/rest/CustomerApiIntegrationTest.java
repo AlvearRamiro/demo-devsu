@@ -54,7 +54,7 @@ class CustomerApiIntegrationTest {
 
     @BeforeEach
     void emptyDatabase() {
-        jdbc.execute("TRUNCATE customer, person");
+        jdbc.execute("TRUNCATE movement, account, customer, person");
     }
 
     @Test
@@ -129,7 +129,14 @@ class CustomerApiIntegrationTest {
                 .andExpect(jsonPath("$.totalItems").value(2))
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].name").value("Ana"));
-        mockMvc.perform(get("/api/v1/customers?size=0")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/v1/customers?page=-1&size=0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.items.length()").value(2));
+        mockMvc.perform(get("/api/v1/customers?size=1000"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100));
     }
 
     @Test
