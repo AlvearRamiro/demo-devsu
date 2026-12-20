@@ -1,6 +1,6 @@
 package com.devsu.demo.account.application.port.out;
 
-import com.devsu.demo.account.application.query.MovementPage;
+import com.devsu.demo.account.application.dto.MovementPage;
 import com.devsu.demo.account.domain.model.Movement;
 import java.util.Optional;
 import java.util.UUID;

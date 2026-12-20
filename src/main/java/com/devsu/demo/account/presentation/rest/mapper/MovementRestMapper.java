@@ -1,7 +1,7 @@
 package com.devsu.demo.account.presentation.rest.mapper;
 
-import com.devsu.demo.account.application.command.CreateMovementCommand;
-import com.devsu.demo.account.application.query.MovementPage;
+import com.devsu.demo.account.application.cqrs.command.CreateMovementCommand;
+import com.devsu.demo.account.application.dto.MovementPage;
 import com.devsu.demo.account.domain.model.Movement;
 import com.devsu.demo.account.presentation.rest.generated.model.CreateMovementRequest;
 import com.devsu.demo.account.presentation.rest.generated.model.MovementPageResponse;

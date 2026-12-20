@@ -6,6 +6,7 @@ CREATE TABLE account (
     balance         NUMERIC(19, 2) NOT NULL, -- current; movements change it
     status          VARCHAR(10)    NOT NULL,
     customer_id     UUID           NOT NULL,
+    created_at      TIMESTAMPTZ    NOT NULL DEFAULT now(), -- when it was opened; set by the database
     CONSTRAINT uk_account_number UNIQUE (account_number),
     -- A customer with accounts cannot be deleted
     CONSTRAINT fk_account_customer FOREIGN KEY (customer_id) REFERENCES customer (customer_id),

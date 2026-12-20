@@ -22,6 +22,7 @@ import com.devsu.demo.customer.application.exception.CustomerNotFoundException;
 import com.devsu.demo.customer.application.exception.DuplicateIdNumberException;
 import com.devsu.demo.customer.application.usecase.CustomerUseCases;
 import com.devsu.demo.customer.domain.exception.InvalidCustomerException;
+import com.devsu.demo.report.application.usecase.ReportUseCases;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,9 @@ class ApiExceptionHandlerTest {
 
     @MockitoBean
     private MovementUseCases movementUseCases;
+
+    @MockitoBean
+    private ReportUseCases reportUseCases;
 
     @Test
     void returnsNotFoundWhenTheCustomerDoesNotExist() throws Exception {

@@ -39,7 +39,11 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-def contracts = [customers: 'customer', accounts: 'account']
+def contracts = [customers: 'customer', accounts: 'account', reports: 'report']
+
+// Reports leave out the fields that do not apply, such as the movements of a report that is not detailed
+def omitNulls = '@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)'
+def extraConfigOptions = [reports: [additionalModelTypeAnnotations: omitNulls]]
 
 def generateTasks = contracts.collect { contract, module ->
     def generatedPackage = "com.devsu.demo.${module}.presentation.rest.generated"
@@ -62,7 +66,7 @@ def generateTasks = contracts.collect { contract, module ->
                 openApiNullable           : 'false',
                 hideGenerationTimestamp   : 'true',
                 sourceFolder              : 'src/main/java'
-        ]
+        ] + extraConfigOptions.getOrDefault(contract, [:])
     }
 }
 

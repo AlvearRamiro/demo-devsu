@@ -1,4 +1,4 @@
-package com.devsu.demo.account.application.query;
+package com.devsu.demo.account.application.dto;
 
 import com.devsu.demo.account.domain.model.Movement;
 import java.util.List;

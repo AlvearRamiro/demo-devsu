@@ -1,9 +1,9 @@
 package com.devsu.demo.account.infrastructure.persistence.jpa.adapter;
 
+import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.application.exception.AccountCustomerNotFoundException;
 import com.devsu.demo.account.application.exception.DuplicateAccountNumberException;
 import com.devsu.demo.account.application.port.out.AccountRepositoryPort;
-import com.devsu.demo.account.application.query.AccountPage;
 import com.devsu.demo.account.domain.model.Account;
 import com.devsu.demo.account.infrastructure.persistence.jpa.mapper.AccountMapper;
 import com.devsu.demo.account.infrastructure.persistence.jpa.repository.SpringDataAccountRepository;

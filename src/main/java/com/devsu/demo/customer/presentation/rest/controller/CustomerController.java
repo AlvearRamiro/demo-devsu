@@ -1,5 +1,6 @@
 package com.devsu.demo.customer.presentation.rest.controller;
 
+import com.devsu.demo.customer.application.cqrs.query.ListCustomersQuery;
 import com.devsu.demo.customer.application.usecase.CustomerUseCases;
 import com.devsu.demo.customer.domain.model.Customer;
 import com.devsu.demo.customer.presentation.rest.generated.CustomersApi;
@@ -41,7 +42,7 @@ class CustomerController implements CustomersApi {
     @Override
     public ResponseEntity<CustomerPageResponse> listCustomers(Integer page, Integer size) {
         return ResponseEntity.ok(CustomerRestMapper.toResponse(
-                customerUseCases.list(Paging.page(page), Paging.size(size))));
+                customerUseCases.list(new ListCustomersQuery(Paging.page(page), Paging.size(size)))));
     }
 
     @Override

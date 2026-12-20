@@ -1,15 +1,16 @@
 package com.devsu.demo.account.application.service;
 
+import com.devsu.demo.account.application.cqrs.query.ListMovementsQuery;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.devsu.demo.account.application.command.CreateMovementCommand;
+import com.devsu.demo.account.application.cqrs.command.CreateMovementCommand;
+import com.devsu.demo.account.application.dto.AccountPage;
+import com.devsu.demo.account.application.dto.MovementPage;
 import com.devsu.demo.account.application.exception.AccountNotFoundException;
 import com.devsu.demo.account.application.exception.MovementNotFoundException;
 import com.devsu.demo.account.application.port.out.AccountRepositoryPort;
 import com.devsu.demo.account.application.port.out.MovementRepositoryPort;
-import com.devsu.demo.account.application.query.AccountPage;
-import com.devsu.demo.account.application.query.MovementPage;
 import com.devsu.demo.account.application.usecase.MovementUseCases;
 import com.devsu.demo.account.domain.enums.AccountStatus;
 import com.devsu.demo.account.domain.enums.AccountType;
@@ -91,9 +92,9 @@ class MovementUseCasesServiceTest {
         accounts.save(luis);
         service.create(new CreateMovementCommand(luis.id(), BigDecimal.ONE));
 
-        assertThat(service.list(Optional.of(ana.id()), 0, 20).totalItems()).isEqualTo(2);
-        assertThat(service.list(Optional.of(luis.id()), 0, 20).totalItems()).isEqualTo(1);
-        assertThat(service.list(Optional.empty(), 0, 20).totalItems()).isEqualTo(3);
+        assertThat(service.list(new ListMovementsQuery(Optional.of(ana.id()), 0, 20)).totalItems()).isEqualTo(2);
+        assertThat(service.list(new ListMovementsQuery(Optional.of(luis.id()), 0, 20)).totalItems()).isEqualTo(1);
+        assertThat(service.list(new ListMovementsQuery(Optional.empty(), 0, 20)).totalItems()).isEqualTo(3);
     }
 
     private static class InMemoryAccounts implements AccountRepositoryPort {

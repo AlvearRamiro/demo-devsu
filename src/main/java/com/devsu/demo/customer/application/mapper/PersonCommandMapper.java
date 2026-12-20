@@ -1,6 +1,6 @@
 package com.devsu.demo.customer.application.mapper;
 
-import com.devsu.demo.customer.application.command.PersonCommandData;
+import com.devsu.demo.customer.application.cqrs.command.PersonCommandData;
 import com.devsu.demo.customer.domain.model.Person;
 import java.util.UUID;
 
