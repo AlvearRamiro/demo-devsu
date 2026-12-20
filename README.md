@@ -37,6 +37,14 @@ Run the tests with `./gradlew build`. They start their own temporary database, s
 
 The build fails if the tests cover less than 95% of the lines, not counting generated code. The report is in `build/reports/jacoco/test/html/index.html`.
 
+The API flows are also tested end to end with [Karate](https://github.com/karatelabs/karate), in `src/test/resources/karate`: a customer opens an account, moves money and gets the report, and the API rejects what the business does not allow. `KarateFlowTest` starts the app with its own database and runs every `.feature` file. They have their own Gradle task, which `./gradlew build` also runs. To run only them:
+
+```sh
+./gradlew karateTest
+```
+
+The report, with every request and response, is in `build/karate-reports/karate-summary.html`. In GitHub Actions they run in their own step, `Karate tests`, and the report is attached to every run as the `karate-report` artifact.
+
 ## Customer API
 
 The contract is [`api/customers.yaml`](api/customers.yaml) (OpenAPI). The build generates the Spring interface and the request and response classes from it, in `build/generated/openapi`. To change the API, edit the contract and run `./gradlew build`; never edit the generated code.

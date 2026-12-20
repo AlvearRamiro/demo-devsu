@@ -36,6 +36,7 @@ dependencies {
     testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
     testImplementation 'org.testcontainers:testcontainers-postgresql'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.4.1'
+    testImplementation 'io.karatelabs:karate-core:2.1.5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -75,8 +76,21 @@ generateTasks.each { task ->
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'karate'
+    }
     finalizedBy 'jacocoTestReport'
+}
+
+def karateTest = tasks.register('karateTest', Test) {
+    description = 'Runs the end-to-end Karate features against the app.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'karate'
+    }
+    shouldRunAfter 'test'
 }
 
 // Coverage of our own code; the classes generated from the contract do not count
@@ -104,5 +118,5 @@ tasks.named('jacocoTestCoverageVerification') {
 }
 
 tasks.named('check') {
-    dependsOn 'jacocoTestCoverageVerification'
+    dependsOn 'jacocoTestCoverageVerification', karateTest
 }

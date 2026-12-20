@@ -22,7 +22,18 @@ jobs:
           cache: gradle
 
       - name: Build and test
-        run: ./gradlew build
+        run: ./gradlew build -x karateTest
+
+      - name: Karate tests
+        run: ./gradlew karateTest
+
+      - name: Upload Karate report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: karate-report
+          path: build/karate-reports/
+          if-no-files-found: ignore
 
       - name: Build Docker image
         run: docker build -t demo .
