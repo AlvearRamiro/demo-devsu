@@ -24,6 +24,19 @@ clients:
     connect-timeout: 2s
     read-timeout: 5s
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      customer:
+        # Opens when half of the last 10 lookups failed (5 or more made), and then fails fast for 30s
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+
 management:
   endpoints:
     web:
