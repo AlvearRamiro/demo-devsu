@@ -1,8 +1,8 @@
 package com.devsu.demo.account.presentation.rest.mapper;
 
-import com.devsu.demo.account.application.command.CreateAccountCommand;
-import com.devsu.demo.account.application.command.UpdateAccountCommand;
-import com.devsu.demo.account.application.query.AccountPage;
+import com.devsu.demo.account.application.cqrs.command.CreateAccountCommand;
+import com.devsu.demo.account.application.cqrs.command.UpdateAccountCommand;
+import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.domain.enums.AccountStatus;
 import com.devsu.demo.account.domain.enums.AccountType;
 import com.devsu.demo.account.domain.model.Account;

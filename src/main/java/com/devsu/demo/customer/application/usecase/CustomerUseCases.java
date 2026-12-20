@@ -1,8 +1,9 @@
 package com.devsu.demo.customer.application.usecase;
 
-import com.devsu.demo.customer.application.command.CreateCustomerCommand;
-import com.devsu.demo.customer.application.command.UpdateCustomerCommand;
-import com.devsu.demo.customer.application.query.CustomerPage;
+import com.devsu.demo.customer.application.cqrs.command.CreateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.command.UpdateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.query.ListCustomersQuery;
+import com.devsu.demo.customer.application.dto.CustomerPage;
 import com.devsu.demo.customer.domain.model.Customer;
 import java.util.UUID;
 
@@ -12,7 +13,7 @@ public interface CustomerUseCases {
 
     Customer get(UUID customerId);
 
-    CustomerPage list(int page, int size);
+    CustomerPage list(ListCustomersQuery query);
 
     Customer update(UpdateCustomerCommand command);
 

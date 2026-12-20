@@ -1,14 +1,15 @@
 package com.devsu.demo.customer.application.service;
 
+import com.devsu.demo.customer.application.cqrs.query.ListCustomersQuery;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.devsu.demo.customer.application.command.CreateCustomerCommand;
-import com.devsu.demo.customer.application.command.PersonCommandData;
-import com.devsu.demo.customer.application.command.UpdateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.command.CreateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.command.PersonCommandData;
+import com.devsu.demo.customer.application.cqrs.command.UpdateCustomerCommand;
+import com.devsu.demo.customer.application.dto.CustomerPage;
 import com.devsu.demo.customer.application.exception.CustomerNotFoundException;
 import com.devsu.demo.customer.application.port.out.CustomerRepositoryPort;
-import com.devsu.demo.customer.application.query.CustomerPage;
 import com.devsu.demo.customer.application.usecase.CustomerUseCases;
 import com.devsu.demo.customer.domain.enums.CustomerStatus;
 import com.devsu.demo.customer.domain.enums.Gender;
@@ -68,7 +69,7 @@ class CustomerUseCasesServiceTest {
             service.create(new CreateCustomerCommand(detailsFor(name), new RawPassword("password-1")));
         }
 
-        CustomerPage page = service.list(0, 20);
+        CustomerPage page = service.list(new ListCustomersQuery(0, 20));
 
         assertThat(page.items()).hasSize(5);
         assertThat(page.totalItems()).isEqualTo(5);

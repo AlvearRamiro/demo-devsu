@@ -1,12 +1,13 @@
 package com.devsu.demo.customer.application.service;
 
-import com.devsu.demo.customer.application.command.CreateCustomerCommand;
-import com.devsu.demo.customer.application.command.UpdateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.command.CreateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.command.UpdateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.query.ListCustomersQuery;
+import com.devsu.demo.customer.application.dto.CustomerPage;
 import com.devsu.demo.customer.application.exception.CustomerNotFoundException;
 import com.devsu.demo.customer.application.mapper.PersonCommandMapper;
 import com.devsu.demo.customer.application.port.out.CustomerRepositoryPort;
 import com.devsu.demo.customer.application.port.out.PasswordHasherPort;
-import com.devsu.demo.customer.application.query.CustomerPage;
 import com.devsu.demo.customer.application.usecase.CustomerUseCases;
 import com.devsu.demo.customer.domain.enums.CustomerStatus;
 import com.devsu.demo.customer.domain.model.Customer;
@@ -46,8 +47,8 @@ public class CustomerUseCasesService implements CustomerUseCases {
 
     @Override
     @Transactional(readOnly = true)
-    public CustomerPage list(int page, int size) {
-        return customers.findAll(page, size);
+    public CustomerPage list(ListCustomersQuery query) {
+        return customers.findAll(query.page(), query.size());
     }
 
     @Override

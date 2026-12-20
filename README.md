@@ -120,6 +120,24 @@ curl -i localhost:8080/api/v1/movements -H 'Content-Type: application/json' -d '
 
 The accounts now also return their current `balance`.
 
+## Movement report
+
+The contract is [`api/reports.yaml`](api/reports.yaml). The account statement of a customer for a period: the accounts they opened in it, with their balance at the end of it and, when detailed, the movements of each account.
+
+| Method | Path | Action |
+| --- | --- | --- |
+| `GET` | `/api/v1/reports?customerId=...&from=2026-01-01&to=2026-01-31` | The accounts a customer opened in the period, with their balance at the end of it |
+| `GET` | `/api/v1/reports?customerId=...&from=2026-01-01&to=2026-01-31&detailed=true` | The same, and the movements of each account in the period |
+
+```sh
+curl "localhost:8080/api/v1/reports?customerId=<the customerId>&from=2026-01-01&to=2026-01-31&detailed=true"
+```
+
+- `customerId`, `from` and `to` are required. `from` and `to` are days (`yyyy-MM-dd`), both included, read in UTC. `detailed` is optional, `false` by default
+- The response has the `customerId`, `customerName`, the period, `detailed` and the `accounts` opened in the period, by number. Each account has its `accountNumber`, `accountType`, `accountStatus`, `createdAt` (when it was opened), `initialBalance` and `balance` at the end of the period (the initial balance if it had no movements by then)
+- With `detailed=true`, each account also has its `movements` in the period, oldest first: `movementId`, `date`, `type`, `amount` and the `balance` after it. An account without movements in the period has an empty list. Without it, `movements` is left out
+- A customer that does not exist gets `CUSTOMER_NOT_FOUND` (404), and `from` after `to`, a missing parameter or a value that cannot be read gets `VALIDATION_FAILED` (400)
+
 ## Project structure
 
 Each business area is a module with the same four layers. Modules do not use each other's classes, and `ArchitectureTest` checks it. To open an account, `account` calls `GET /api/v1/customers/{id}` over HTTP, as it would if customers were a separate service. The URL is `clients.customer.base-url`, by default this same app, and can be changed with `CLIENTS_CUSTOMER_BASE_URL`. If customers do not answer within 5 seconds, opening an account fails with `CUSTOMER_SERVICE_UNAVAILABLE` (503).
@@ -130,6 +148,7 @@ These calls go through a Resilience4j circuit breaker named `customer`. When at 
 com.devsu.demo
 ├── customer/   domain, application, infrastructure, presentation
 ├── account/    the same layers; asks the customer API over HTTP whether a customer exists
+├── report/     the same layers; read-only reports, which read the customer and account tables with plain SQL
 └── shared/     what every module uses, such as the error handler and the error codes
 ```
 

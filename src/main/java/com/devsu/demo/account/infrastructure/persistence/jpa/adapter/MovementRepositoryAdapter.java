@@ -1,7 +1,7 @@
 package com.devsu.demo.account.infrastructure.persistence.jpa.adapter;
 
+import com.devsu.demo.account.application.dto.MovementPage;
 import com.devsu.demo.account.application.port.out.MovementRepositoryPort;
-import com.devsu.demo.account.application.query.MovementPage;
 import com.devsu.demo.account.domain.model.Movement;
 import com.devsu.demo.account.infrastructure.persistence.jpa.mapper.MovementMapper;
 import com.devsu.demo.account.infrastructure.persistence.jpa.repository.SpringDataMovementRepository;

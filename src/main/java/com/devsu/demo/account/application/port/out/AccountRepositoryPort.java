@@ -1,6 +1,6 @@
 package com.devsu.demo.account.application.port.out;
 
-import com.devsu.demo.account.application.query.AccountPage;
+import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.domain.model.Account;
 import java.util.Optional;
 import java.util.UUID;

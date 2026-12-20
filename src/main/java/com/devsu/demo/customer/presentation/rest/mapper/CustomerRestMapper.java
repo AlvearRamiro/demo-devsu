@@ -1,9 +1,9 @@
 package com.devsu.demo.customer.presentation.rest.mapper;
 
-import com.devsu.demo.customer.application.command.CreateCustomerCommand;
-import com.devsu.demo.customer.application.command.PersonCommandData;
-import com.devsu.demo.customer.application.command.UpdateCustomerCommand;
-import com.devsu.demo.customer.application.query.CustomerPage;
+import com.devsu.demo.customer.application.cqrs.command.CreateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.command.PersonCommandData;
+import com.devsu.demo.customer.application.cqrs.command.UpdateCustomerCommand;
+import com.devsu.demo.customer.application.dto.CustomerPage;
 import com.devsu.demo.customer.domain.enums.CustomerStatus;
 import com.devsu.demo.customer.domain.enums.Gender;
 import com.devsu.demo.customer.domain.model.Customer;

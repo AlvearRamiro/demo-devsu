@@ -1,16 +1,16 @@
 package com.devsu.demo.account.application.service;
 
-import com.devsu.demo.account.application.command.CreateAccountCommand;
-import com.devsu.demo.account.application.command.UpdateAccountCommand;
+import com.devsu.demo.account.application.cqrs.command.CreateAccountCommand;
+import com.devsu.demo.account.application.cqrs.command.UpdateAccountCommand;
+import com.devsu.demo.account.application.cqrs.query.ListAccountsQuery;
+import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.application.exception.AccountCustomerNotFoundException;
 import com.devsu.demo.account.application.exception.AccountNotFoundException;
 import com.devsu.demo.account.application.port.out.AccountRepositoryPort;
 import com.devsu.demo.account.application.port.out.CustomerLookupPort;
-import com.devsu.demo.account.application.query.AccountPage;
 import com.devsu.demo.account.application.usecase.AccountUseCases;
 import com.devsu.demo.account.domain.enums.AccountStatus;
 import com.devsu.demo.account.domain.model.Account;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -54,8 +54,8 @@ public class AccountUseCasesService implements AccountUseCases {
 
     @Override
     @Transactional(readOnly = true)
-    public AccountPage list(Optional<UUID> customerId, int page, int size) {
-        return accounts.findAll(customerId, page, size);
+    public AccountPage list(ListAccountsQuery query) {
+        return accounts.findAll(query.customerId(), query.page(), query.size());
     }
 
     @Override

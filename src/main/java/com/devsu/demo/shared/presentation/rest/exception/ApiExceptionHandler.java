@@ -13,6 +13,8 @@ import com.devsu.demo.customer.application.exception.CustomerHasAccountsExceptio
 import com.devsu.demo.customer.application.exception.CustomerNotFoundException;
 import com.devsu.demo.customer.application.exception.DuplicateIdNumberException;
 import com.devsu.demo.customer.domain.exception.InvalidCustomerException;
+import com.devsu.demo.report.application.exception.ReportCustomerNotFoundException;
+import com.devsu.demo.report.domain.exception.InvalidReportPeriodException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,7 +95,14 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(ErrorCode.MOVEMENT_NOT_FOUND, exception.getMessage());
     }
 
-    @ExceptionHandler({InvalidCustomerException.class, InvalidAccountException.class, InvalidMovementException.class})
+    @ExceptionHandler
+    ProblemDetail handle(ReportCustomerNotFoundException exception) {
+        return problem(ErrorCode.CUSTOMER_NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler({
+            InvalidCustomerException.class, InvalidAccountException.class, InvalidMovementException.class,
+            InvalidReportPeriodException.class})
     ProblemDetail handleInvalid(RuntimeException exception) {
         return problem(ErrorCode.VALIDATION_FAILED, exception.getMessage());
     }

@@ -1,6 +1,7 @@
 package com.devsu.demo.account.presentation.rest.controller;
 
-import com.devsu.demo.account.application.query.AccountPage;
+import com.devsu.demo.account.application.cqrs.query.ListAccountsQuery;
+import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.application.usecase.AccountUseCases;
 import com.devsu.demo.account.domain.model.Account;
 import com.devsu.demo.account.presentation.rest.generated.AccountsApi;
@@ -49,7 +50,7 @@ class AccountController implements AccountsApi {
         if (customerId != null && customer.isEmpty()) {
             return ResponseEntity.ok(AccountRestMapper.toResponse(new AccountPage(pageNumber, pageSize, 0, List.of())));
         }
-        return ResponseEntity.ok(AccountRestMapper.toResponse(accountUseCases.list(customer, pageNumber, pageSize)));
+        return ResponseEntity.ok(AccountRestMapper.toResponse(accountUseCases.list(new ListAccountsQuery(customer, pageNumber, pageSize))));
     }
 
     @Override

@@ -1,4 +1,4 @@
-package com.devsu.demo.account.application.command;
+package com.devsu.demo.account.application.cqrs.command;
 
 import com.devsu.demo.account.domain.enums.AccountType;
 import java.math.BigDecimal;

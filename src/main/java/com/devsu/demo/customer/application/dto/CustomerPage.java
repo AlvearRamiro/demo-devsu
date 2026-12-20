@@ -1,4 +1,4 @@
-package com.devsu.demo.customer.application.query;
+package com.devsu.demo.customer.application.dto;
 
 import com.devsu.demo.customer.domain.model.Customer;
 import java.util.List;

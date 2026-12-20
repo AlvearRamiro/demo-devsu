@@ -1,14 +1,15 @@
 package com.devsu.demo.account.application.service;
 
+import com.devsu.demo.account.application.cqrs.query.ListAccountsQuery;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.devsu.demo.account.application.command.CreateAccountCommand;
-import com.devsu.demo.account.application.command.UpdateAccountCommand;
+import com.devsu.demo.account.application.cqrs.command.CreateAccountCommand;
+import com.devsu.demo.account.application.cqrs.command.UpdateAccountCommand;
+import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.application.exception.AccountCustomerNotFoundException;
 import com.devsu.demo.account.application.port.out.AccountRepositoryPort;
 import com.devsu.demo.account.application.port.out.CustomerLookupPort;
-import com.devsu.demo.account.application.query.AccountPage;
 import com.devsu.demo.account.application.usecase.AccountUseCases;
 import com.devsu.demo.account.domain.enums.AccountStatus;
 import com.devsu.demo.account.domain.enums.AccountType;
@@ -76,9 +77,9 @@ class AccountUseCasesServiceTest {
         service.create(new CreateAccountCommand(ANA, "225487", AccountType.CHECKING, BigDecimal.TEN));
         service.create(new CreateAccountCommand(LUIS, "495878", AccountType.SAVINGS, BigDecimal.TEN));
 
-        assertThat(service.list(Optional.of(ANA), 0, 20).totalItems()).isEqualTo(2);
-        assertThat(service.list(Optional.of(LUIS), 0, 20).totalItems()).isEqualTo(1);
-        assertThat(service.list(Optional.empty(), 0, 20).totalItems()).isEqualTo(3);
+        assertThat(service.list(new ListAccountsQuery(Optional.of(ANA), 0, 20)).totalItems()).isEqualTo(2);
+        assertThat(service.list(new ListAccountsQuery(Optional.of(LUIS), 0, 20)).totalItems()).isEqualTo(1);
+        assertThat(service.list(new ListAccountsQuery(Optional.empty(), 0, 20)).totalItems()).isEqualTo(3);
     }
 
     private static class InMemoryAccounts implements AccountRepositoryPort {

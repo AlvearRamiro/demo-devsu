@@ -1,16 +1,16 @@
 package com.devsu.demo.account.application.service;
 
-import com.devsu.demo.account.application.command.CreateMovementCommand;
+import com.devsu.demo.account.application.cqrs.command.CreateMovementCommand;
+import com.devsu.demo.account.application.cqrs.query.ListMovementsQuery;
+import com.devsu.demo.account.application.dto.MovementPage;
 import com.devsu.demo.account.application.exception.AccountNotFoundException;
 import com.devsu.demo.account.application.exception.MovementNotFoundException;
 import com.devsu.demo.account.application.port.out.AccountRepositoryPort;
 import com.devsu.demo.account.application.port.out.MovementRepositoryPort;
-import com.devsu.demo.account.application.query.MovementPage;
 import com.devsu.demo.account.application.usecase.MovementUseCases;
 import com.devsu.demo.account.domain.model.Account;
 import com.devsu.demo.account.domain.model.Movement;
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,7 +49,7 @@ public class MovementUseCasesService implements MovementUseCases {
 
     @Override
     @Transactional(readOnly = true)
-    public MovementPage list(Optional<UUID> accountId, int page, int size) {
-        return movements.findAll(accountId, page, size);
+    public MovementPage list(ListMovementsQuery query) {
+        return movements.findAll(query.accountId(), query.page(), query.size());
     }
 }

@@ -1,9 +1,9 @@
 package com.devsu.demo.customer.infrastructure.persistence.jpa.adapter;
 
+import com.devsu.demo.customer.application.dto.CustomerPage;
 import com.devsu.demo.customer.application.exception.CustomerHasAccountsException;
 import com.devsu.demo.customer.application.exception.DuplicateIdNumberException;
 import com.devsu.demo.customer.application.port.out.CustomerRepositoryPort;
-import com.devsu.demo.customer.application.query.CustomerPage;
 import com.devsu.demo.customer.domain.model.Customer;
 import com.devsu.demo.customer.infrastructure.persistence.jpa.mapper.CustomerMapper;
 import com.devsu.demo.customer.infrastructure.persistence.jpa.repository.SpringDataCustomerRepository;

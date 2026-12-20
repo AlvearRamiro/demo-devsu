@@ -1,4 +1,4 @@
-package com.devsu.demo.customer.application.command;
+package com.devsu.demo.customer.application.cqrs.command;
 
 import com.devsu.demo.customer.domain.enums.CustomerStatus;
 import com.devsu.demo.customer.domain.valueobject.RawPassword;

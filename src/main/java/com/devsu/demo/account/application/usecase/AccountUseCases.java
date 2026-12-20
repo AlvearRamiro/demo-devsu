@@ -1,10 +1,10 @@
 package com.devsu.demo.account.application.usecase;
 
-import com.devsu.demo.account.application.command.CreateAccountCommand;
-import com.devsu.demo.account.application.command.UpdateAccountCommand;
-import com.devsu.demo.account.application.query.AccountPage;
+import com.devsu.demo.account.application.cqrs.command.CreateAccountCommand;
+import com.devsu.demo.account.application.cqrs.command.UpdateAccountCommand;
+import com.devsu.demo.account.application.cqrs.query.ListAccountsQuery;
+import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.domain.model.Account;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface AccountUseCases {
@@ -13,7 +13,7 @@ public interface AccountUseCases {
 
     Account get(UUID accountId);
 
-    AccountPage list(Optional<UUID> customerId, int page, int size);
+    AccountPage list(ListAccountsQuery query);
 
     Account update(UpdateAccountCommand command);
 }

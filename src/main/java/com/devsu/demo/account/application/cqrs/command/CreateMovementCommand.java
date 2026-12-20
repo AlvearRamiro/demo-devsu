@@ -1,4 +1,4 @@
-package com.devsu.demo.account.application.command;
+package com.devsu.demo.account.application.cqrs.command;
 
 import java.math.BigDecimal;
 import java.util.UUID;

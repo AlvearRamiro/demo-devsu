@@ -1,6 +1,7 @@
 package com.devsu.demo.account.presentation.rest.controller;
 
-import com.devsu.demo.account.application.query.MovementPage;
+import com.devsu.demo.account.application.cqrs.query.ListMovementsQuery;
+import com.devsu.demo.account.application.dto.MovementPage;
 import com.devsu.demo.account.application.usecase.MovementUseCases;
 import com.devsu.demo.account.domain.model.Movement;
 import com.devsu.demo.account.presentation.rest.generated.MovementsApi;
@@ -48,6 +49,6 @@ class MovementController implements MovementsApi {
         if (accountId != null && account.isEmpty()) {
             return ResponseEntity.ok(MovementRestMapper.toResponse(new MovementPage(pageNumber, pageSize, 0, List.of())));
         }
-        return ResponseEntity.ok(MovementRestMapper.toResponse(movementUseCases.list(account, pageNumber, pageSize)));
+        return ResponseEntity.ok(MovementRestMapper.toResponse(movementUseCases.list(new ListMovementsQuery(account, pageNumber, pageSize))));
     }
 }
