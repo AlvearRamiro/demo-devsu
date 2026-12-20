@@ -1,12 +1,12 @@
 package com.devsu.demo.customer.application.service;
 
-import com.devsu.demo.customer.application.cqrs.query.ListCustomersQuery;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.devsu.demo.customer.application.cqrs.command.CreateCustomerCommand;
 import com.devsu.demo.customer.application.cqrs.command.PersonCommandData;
 import com.devsu.demo.customer.application.cqrs.command.UpdateCustomerCommand;
+import com.devsu.demo.customer.application.cqrs.query.ListCustomersQuery;
 import com.devsu.demo.customer.application.dto.CustomerPage;
 import com.devsu.demo.customer.application.exception.CustomerNotFoundException;
 import com.devsu.demo.customer.application.port.out.CustomerRepositoryPort;
@@ -26,7 +26,7 @@ class CustomerUseCasesServiceTest {
 
     private final InMemoryCustomers customers = new InMemoryCustomers();
     private final CustomerUseCases service =
-            new CustomerUseCasesService(customers, password -> "hash-of-" + password.value());
+            new CustomerUseCasesService(customers, password -> "hash-of-" + password.value(), customerId -> { });
 
     @Test
     void createStoresAnActiveCustomerWithTheHashedPassword() {

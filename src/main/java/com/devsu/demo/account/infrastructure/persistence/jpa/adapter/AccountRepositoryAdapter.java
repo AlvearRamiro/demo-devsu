@@ -7,6 +7,7 @@ import com.devsu.demo.account.application.port.out.AccountRepositoryPort;
 import com.devsu.demo.account.domain.model.Account;
 import com.devsu.demo.account.infrastructure.persistence.jpa.mapper.AccountMapper;
 import com.devsu.demo.account.infrastructure.persistence.jpa.repository.SpringDataAccountRepository;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
@@ -64,6 +65,13 @@ class AccountRepositoryAdapter implements AccountRepositoryPort {
                 .orElseGet(() -> springDataRepository.findAll(pageable))
                 .map(AccountMapper::toDomain);
         return new AccountPage(page, size, result.getTotalElements(), result.getContent());
+    }
+
+    @Override
+    public List<Account> findAllByCustomerForUpdate(UUID customerId) {
+        return springDataRepository.findAllByCustomerIdForUpdate(customerId).stream()
+                .map(AccountMapper::toDomain)
+                .toList();
     }
 
     private static String constraintName(DataIntegrityViolationException exception) {

@@ -1,6 +1,7 @@
 package com.devsu.demo.account.application.service;
 
 import com.devsu.demo.account.application.cqrs.command.CreateAccountCommand;
+import com.devsu.demo.account.application.cqrs.command.DeactivateCustomerAccountsCommand;
 import com.devsu.demo.account.application.cqrs.command.UpdateAccountCommand;
 import com.devsu.demo.account.application.cqrs.query.ListAccountsQuery;
 import com.devsu.demo.account.application.dto.AccountPage;
@@ -60,8 +61,18 @@ public class AccountUseCasesService implements AccountUseCases {
 
     @Override
     public Account update(UpdateAccountCommand command) {
-        Account updated = get(command.accountId()).withTypeAndStatus(command.type(), command.status());
+        Account updated = accounts.findByIdForUpdate(command.accountId())
+                .orElseThrow(() -> new AccountNotFoundException(command.accountId()))
+                .withTypeAndStatus(command.type(), command.status());
         accounts.save(updated);
         return updated;
+    }
+
+    @Override
+    public void deactivateCustomerAccounts(DeactivateCustomerAccountsCommand command) {
+        accounts.findAllByCustomerForUpdate(command.customerId()).stream()
+                .filter(account -> account.status() == AccountStatus.ACTIVE)
+                .map(account -> account.withTypeAndStatus(account.type(), AccountStatus.INACTIVE))
+                .forEach(accounts::save);
     }
 }

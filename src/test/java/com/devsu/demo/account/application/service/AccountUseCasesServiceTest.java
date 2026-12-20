@@ -1,11 +1,11 @@
 package com.devsu.demo.account.application.service;
 
-import com.devsu.demo.account.application.cqrs.query.ListAccountsQuery;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.devsu.demo.account.application.cqrs.command.CreateAccountCommand;
 import com.devsu.demo.account.application.cqrs.command.UpdateAccountCommand;
+import com.devsu.demo.account.application.cqrs.query.ListAccountsQuery;
 import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.application.exception.AccountCustomerNotFoundException;
 import com.devsu.demo.account.application.port.out.AccountRepositoryPort;
@@ -108,6 +108,11 @@ class AccountUseCasesServiceTest {
                     .toList();
             List<Account> items = matching.stream().skip((long) page * size).limit(size).toList();
             return new AccountPage(page, size, matching.size(), items);
+        }
+
+        @Override
+        public List<Account> findAllByCustomerForUpdate(UUID customerId) {
+            return stored.values().stream().filter(account -> account.customerId().equals(customerId)).toList();
         }
     }
 

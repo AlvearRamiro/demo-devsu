@@ -10,7 +10,7 @@
 
 ## Run with Docker
 
-Requires Docker to be installed and running. This builds the app and starts it with a PostgreSQL database:
+Requires Docker to be installed and running. This builds the app and starts it with a PostgreSQL database and Kafka:
 
 ```sh
 docker compose up --build
@@ -26,10 +26,10 @@ It should return an empty page: `{"page":0,"size":20,"totalItems":0,"items":[]}`
 
 ## Run from source
 
-Requires Java 21. Start only the database (on local port 5433), then the app:
+Requires Java 21. Start only the database (on local port 5433) and Kafka (on local port 9094), then the app:
 
 ```sh
-docker compose up -d db
+docker compose up -d db kafka
 ./gradlew bootRun
 ```
 
@@ -137,6 +137,25 @@ curl "localhost:8080/api/v1/reports?customerId=<the customerId>&from=2026-01-01&
 - The response has the `customerId`, `customerName`, the period, `detailed` and the `accounts` opened in the period, by number. Each account has its `accountNumber`, `accountType`, `accountStatus`, `createdAt` (when it was opened), `initialBalance` and `balance` at the end of the period (the initial balance if it had no movements by then)
 - With `detailed=true`, each account also has its `movements` in the period, oldest first: `movementId`, `date`, `type`, `amount` and the `balance` after it. An account without movements in the period has an empty list. Without it, `movements` is left out
 - A customer that does not exist gets `CUSTOMER_NOT_FOUND` (404), and `from` after `to`, a missing parameter or a value that cannot be read gets `VALIDATION_FAILED` (400)
+
+## Customer deactivation (Kafka)
+
+When a customer goes from `ACTIVE` to `INACTIVE`, every `ACTIVE` account of the customer becomes `INACTIVE` too, asynchronously, through Kafka. The `PUT` does not wait for it: the accounts change a few milliseconds later.
+
+```
+PUT /api/v1/customers/{id} (status INACTIVE)
+  └─ customer saves it and, after the commit, publishes to the topic customer.deactivated (key: customerId)
+       └─ account consumes it and sets the customer's active accounts to INACTIVE
+```
+
+- The message is JSON: `{"customerId": "...", "occurredAt": "2026-12-20T17:00:00Z"}`. Each module has its own class for it, since modules do not share classes
+- Only the change from `ACTIVE` to `INACTIVE` publishes it. Saving a customer that was already inactive publishes nothing, and making a customer active again does not reactivate the accounts
+- Receiving the same message twice changes nothing
+- A message that is not valid JSON, or has no valid `customerId`, is logged as an error and skipped without retrying. Other failures, such as the database being down, are retried 10 times first. Extra fields are ignored
+- It is a demonstration of asynchronous communication between modules: if Kafka is down when the customer is deactivated, the message is lost and the accounts stay active. A transactional outbox would prevent that
+- The topic is `messaging.topics.customer-deactivated` in `application.yml`, and Kafka is `spring.kafka.bootstrap-servers` (`SPRING_KAFKA_BOOTSTRAP_SERVERS`)
+
+The integration tests start PostgreSQL and Kafka with Testcontainers, so Docker must be running.
 
 ## Project structure
 

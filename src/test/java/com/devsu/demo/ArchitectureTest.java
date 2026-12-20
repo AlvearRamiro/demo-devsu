@@ -54,6 +54,11 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAPackage("com.devsu.demo.report..");
 
     @ArchTest
+    static final ArchRule onlyMessagingUsesMessageFormats = noClasses()
+            .that().resideOutsideOfPackage("..infrastructure.messaging..")
+            .should().dependOnClassesThat().resideInAPackage("..infrastructure.messaging..dto..");
+
+    @ArchTest
     static final ArchRule infrastructureDoesNotDependOnPresentation =
             noClasses().that().resideInAPackage("..infrastructure..")
                     .should().dependOnClassesThat().resideInAPackage("..presentation..");
