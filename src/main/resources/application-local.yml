@@ -1,0 +1,4 @@
+# Local profile: also loads the demo data in db/seed
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed

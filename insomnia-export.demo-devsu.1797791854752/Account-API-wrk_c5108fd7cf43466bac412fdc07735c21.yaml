@@ -1,0 +1,204 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Account API
+meta:
+  id: wrk_c5108fd7cf43466bac412fdc07735c21
+  created: 1797627135326
+  modified: 1797627135326
+  description: ""
+collection:
+  - url: localhost:8080/api/v1/accounts
+    name: api/v1/account
+    meta:
+      id: req_29594a188ef840089bdb68805c2d89fe
+      created: 1797627147652
+      modified: 1797785769071
+      isPrivate: false
+      description: ""
+      sortKey: -1797627151965
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+        	"customerId": "00000000-0000-4000-8000-000000000001",
+        	"accountNumber": "100200300",
+        	"type": "SAVINGS",
+        	"initialBalance": 5000
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/accounts/00000000-0000-4000-8000-000000000201
+    name: api/v1/account
+    meta:
+      id: req_5614513afc0444cb988b1102a376fc42
+      created: 1797627476548
+      modified: 1797627587510
+      isPrivate: false
+      description: ""
+      sortKey: -1797585366748
+    method: GET
+    body:
+      mimeType: application/json
+      text: ""
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/accounts
+    name: api/v1/account
+    meta:
+      id: req_51ebfb18284a4793b81393bbadc614e2
+      created: 1797627507819
+      modified: 1797627584651
+      isPrivate: false
+      description: ""
+      sortKey: -1797606259356.5
+    method: GET
+    body:
+      mimeType: application/json
+      text: ""
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/accounts/00000000-0000-4000-8000-000000000201
+    name: api/v1/account
+    meta:
+      id: req_434876cd9fd841518a59a72c708284fe
+      created: 1797627536237
+      modified: 1797627648545
+      isPrivate: false
+      description: ""
+      sortKey: -1797616705660.75
+    method: PUT
+    body:
+      mimeType: application/json
+      text: |-
+        {
+        	"type": "SAVINGS",
+        	"status": "ACTIVE"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/movements
+    name: api/v1/movements
+    meta:
+      id: req_d0432c0213e0479aab55a2c1696efde7
+      created: 1797627614243
+      modified: 1797785790304
+      isPrivate: false
+      description: ""
+      sortKey: -1797621928812.875
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+        	"accountId": "00000000-0000-4000-8000-000000000201",
+        	"amount": 1500
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/movements
+    name: api/v1/movements
+    meta:
+      id: req_b9ef4e0be4bd489fafabc01a824b605e
+      created: 1797627704795
+      modified: 1797778062139
+      isPrivate: false
+      description: ""
+      sortKey: -1797619317236.8125
+    method: GET
+    body:
+      mimeType: application/json
+      text: ""
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/movements/00000000-0000-4000-8000-000000000301
+    name: api/v1/movements
+    meta:
+      id: req_6b73fcbdf7e546798098106425add112
+      created: 1797627717486
+      modified: 1797627726593
+      isPrivate: false
+      description: ""
+      sortKey: -1797618011448.7812
+    method: GET
+    body:
+      mimeType: application/json
+      text: ""
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_afa101eb00d8707aa6297bd751f5f3334ee37191
+    created: 1797627135328
+    modified: 1797627135328
+environments:
+  name: Base Environment
+  meta:
+    id: env_afa101eb00d8707aa6297bd751f5f3334ee37191
+    created: 1797627135327
+    modified: 1797627135327
+    isPrivate: false
