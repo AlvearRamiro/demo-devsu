@@ -1,0 +1,160 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Customer API
+meta:
+  id: wrk_bf9bf9b88c8745c8ae3ca4d7a803c22a
+  created: 1797456530796
+  modified: 1797627121769
+  description: ""
+collection:
+  - url: localhost:8080/api/v1/customers
+    name: api/v1/customers
+    meta:
+      id: req_36f10fb5b29e43f9a64cd6a06721a879
+      created: 1797543581531
+      modified: 1797785728481
+      isPrivate: false
+      description: ""
+      sortKey: -1797543581531
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+        	"idNumber": "1745678901",
+        	"name": "Ana Torres",
+        	"gender": "FEMALE",
+        	"age": 30,
+        	"address": "Av. Amazonas N24-10",
+        	"phone": "+593991234567",
+        	"password": "password-1"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/customers
+    name: /api/v1/customers
+    meta:
+      id: req_cc0c3df7bf954de1acef5840c70ed085
+      created: 1797545292852
+      modified: 1797785743157
+      isPrivate: false
+      description: ""
+      sortKey: -1797500056184
+    method: GET
+    body:
+      mimeType: application/json
+      text: ""
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/customers/00000000-0000-4000-8000-000000000001
+    name: /api/v1/customers/{id}
+    meta:
+      id: req_290fa3c28c2c4bed83437d20b0da8d6a
+      created: 1797545419986
+      modified: 1797785751573
+      isPrivate: false
+      description: ""
+      sortKey: -1797478293510.5
+    method: GET
+    body:
+      mimeType: application/json
+      text: ""
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/customers/00000000-0000-4000-8000-000000000003
+    name: api/v1/customers
+    meta:
+      id: req_140ed487d03549e0a8c3c0a177de6aac
+      created: 1797545482916
+      modified: 1797545649042
+      isPrivate: false
+      description: ""
+      sortKey: -1797521818857.5
+    method: PUT
+    body:
+      mimeType: application/json
+      text: |-
+        {
+        	"idNumber": "1734567890",
+        	"name": "Juan Osorio",
+        	"gender": "MALE",
+        	"age": 42,
+        	"address": "13 junio y Equinoccial",
+        	"phone": "+593988745870",
+        	"status": "ACTIVE"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: localhost:8080/api/v1/customers/00000000-0000-4000-8000-000000000003
+    name: api/v1/customers
+    meta:
+      id: req_cc9fad207cb642aa96594ca2b9da1664
+      created: 1797545587990
+      modified: 1797545667419
+      isPrivate: false
+      description: ""
+      sortKey: -1797532700194.25
+    method: DELETE
+    body:
+      mimeType: application/json
+      text: ""
+    headers:
+      - name: Content-Type
+        value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_3cab90c879abd4b311f938f4231c6065029c5d00
+    created: 1797456530797
+    modified: 1797456530797
+environments:
+  name: Base Environment
+  meta:
+    id: env_3cab90c879abd4b311f938f4231c6065029c5d00
+    created: 1797456530797
+    modified: 1797456530797
+    isPrivate: false

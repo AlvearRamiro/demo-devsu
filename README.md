@@ -10,7 +10,16 @@
 
 ## Run with Docker
 
-Requires Docker to be installed and running. This builds the app and starts it with a PostgreSQL database and Kafka:
+Requires Docker to be installed and running. This builds the app and starts it with a PostgreSQL database and Kafka.
+
+Recommended: start with a clean database every time, with only the [demo data](#demo-data):
+
+```sh
+docker compose down -v
+docker compose up --build
+```
+
+To keep the data of the previous run instead, skip `docker compose down -v`:
 
 ```sh
 docker compose up --build
@@ -22,7 +31,7 @@ In another terminal, check that it responds:
 curl localhost:8080/api/v1/customers
 ```
 
-It should return an empty page: `{"page":0,"size":20,"totalItems":0,"items":[]}`. Press `Ctrl+C` to stop it. Data is kept between runs; to delete it, run `docker compose down -v`.
+It should return the three [demo customers](#demo-data). Press `Ctrl+C` to stop it. The database is kept in the `db-data` volume until `docker compose down -v` deletes it.
 
 ## Run from source
 
@@ -30,12 +39,34 @@ Requires Java 21. Start only the database (on local port 5433) and Kafka (on loc
 
 ```sh
 docker compose up -d db kafka
-./gradlew bootRun
+./gradlew bootRun --args='--spring.profiles.active=local'
 ```
+
+The `local` profile loads the [demo data](#demo-data); without it the database starts empty.
 
 Run the tests with `./gradlew build`. They start their own temporary database, so Docker must be running.
 
-The build fails if the tests cover less than 95% of the lines, not counting generated code. The report is in `build/reports/jacoco/test/html/index.html`.
+The build fails if the tests cover less than 95% of the lines, not counting generated code or the Kafka messaging code. The report is in `build/reports/jacoco/test/html/index.html`.
+
+## Demo data
+
+With the `local` profile (set in `compose.yaml`), Flyway also runs [`db/seed/R__demo_data.sql`](src/main/resources/db/seed/R__demo_data.sql), which loads the data of the exercise statement. Without the profile, as in production and in the tests, it is never loaded.
+
+| Customer | `customerId` | Accounts (initial → current balance) |
+| --- | --- | --- |
+| Jose Lema | `00000000-0000-4000-8000-000000000001` | `478758` savings (2000 → 1425), `585545` checking (1000) |
+| Marianela Montalvo | `00000000-0000-4000-8000-000000000002` | `225487` checking (100 → 700), `496825` savings (540 → 0) |
+| Juan Osorio | `00000000-0000-4000-8000-000000000003` | `495878` savings (0 → 150) |
+
+- Every customer's password is `password-1`
+- The accounts were opened in January 2026, and each balance change is a movement on 2026-01-10: try `GET /api/v1/reports?customerId=00000000-0000-4000-8000-000000000002&from=2026-01-01&to=2026-01-31&detailed=true`
+- The script is repeatable: Flyway runs it again when the file changes. It only adds rows that are missing, so a changed row is only seen in a clean database (`docker compose down -v`). If the kept data already has a customer with one of these id numbers, or an account with one of these numbers, that row is skipped
+
+## API collection (Insomnia)
+
+[`insomnia-export.demo-devsu.1797791854752/`](insomnia-export.demo-devsu.1797791854752/) has the requests of the Customer, Account and Report APIs, exported from Insomnia v5. To use them, import the folder's files in Insomnia. We use Insomnia instead of Postman because of Postman's licensing.
+
+The requests point to `localhost:8080`, and some use ids from a database of our own: replace them with the ids of your data, such as the [demo data](#demo-data).
 
 ## Customer API
 
@@ -156,6 +187,54 @@ PUT /api/v1/customers/{id} (status INACTIVE)
 - The topic is `messaging.topics.customer-deactivated` in `application.yml`, and Kafka is `spring.kafka.bootstrap-servers` (`SPRING_KAFKA_BOOTSTRAP_SERVERS`)
 
 The integration tests start PostgreSQL and Kafka with Testcontainers, so Docker must be running.
+
+## Dependencies
+
+The versions in use. The Spring Boot plugin sets the version of most libraries (its BOM); the others are set in `build.gradle`.
+
+**Tools**
+
+| Tool | Version | Where it is set |
+| --- | --- | --- |
+| Java | 21 | `build.gradle` (toolchain) |
+| JDK: Amazon Corretto | 21 (21.0.13.1 in the current image) | `Dockerfile`, CI (`distribution: corretto`) |
+| Gradle | 9.5.0 | `gradle/wrapper/gradle-wrapper.properties` |
+| Docker images | `amazoncorretto:21-al2023` (build), `amazoncorretto:21-al2023-headless` (run), on Amazon Linux 2023 | `Dockerfile` |
+| PostgreSQL | 17 (`postgres:17-alpine`) | `compose.yaml`, tests |
+| Kafka | 4.4.0 (`apache/kafka:4.4.0`, KRaft) | `compose.yaml`, tests |
+| Insomnia | v5 (collection format) | [API collection](#api-collection-insomnia) |
+
+**Application**
+
+| Library | Version |
+| --- | --- |
+| Spring Boot | 4.2.0 |
+| Spring Framework | 7.1.0 |
+| Spring Data JPA | 4.2.0 |
+| Spring for Apache Kafka (`kafka-clients`) | 4.2.0 (4.4.0) |
+| Spring Security Crypto (BCrypt) | 7.2.0 |
+| Hibernate ORM | 7.4.15.Final |
+| Hibernate Validator | 9.1.6.Final |
+| Jackson | 3.1.8 |
+| Tomcat (embedded) | 11.0.27 |
+| Flyway | 12.11.0 |
+| PostgreSQL JDBC driver | 42.7.14 |
+| Resilience4j | 2.4.0 |
+| Micrometer (Prometheus registry) | 1.18.0 |
+| OpenAPI Generator (Gradle plugin) | 7.17.0 |
+
+**Tests**
+
+| Library | Version |
+| --- | --- |
+| JUnit Jupiter | 6.1.3 |
+| AssertJ | 3.27.7 |
+| Mockito | 5.24.0 |
+| Testcontainers | 2.0.5 |
+| ArchUnit | 1.4.1 |
+| JaCoCo | 0.8.14 |
+
+To see the full tree with exact versions, run `./gradlew dependencies --configuration runtimeClasspath`.
 
 ## Project structure
 
