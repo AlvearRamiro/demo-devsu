@@ -124,6 +124,8 @@ The accounts now also return their current `balance`.
 
 Each business area is a module with the same four layers. Modules do not use each other's classes, and `ArchitectureTest` checks it. To open an account, `account` calls `GET /api/v1/customers/{id}` over HTTP, as it would if customers were a separate service. The URL is `clients.customer.base-url`, by default this same app, and can be changed with `CLIENTS_CUSTOMER_BASE_URL`. If customers do not answer within 5 seconds, opening an account fails with `CUSTOMER_SERVICE_UNAVAILABLE` (503).
 
+These calls go through a Resilience4j circuit breaker named `customer`. When at least half of the last 10 lookups fail (counting only after 5 calls), it opens. For the next 30 seconds, opening an account fails at once with `CUSTOMER_SERVICE_UNAVAILABLE`, without calling customers. After that, it lets 3 trial calls through to check whether customers have recovered. A customer that does not exist (404) is not a failure. The settings are under `resilience4j.circuitbreaker.instances.customer` in `application.yml`, and its metrics are in `/actuator/prometheus` as `resilience4j_circuitbreaker_*`.
+
 ```
 com.devsu.demo
 ├── customer/   domain, application, infrastructure, presentation
