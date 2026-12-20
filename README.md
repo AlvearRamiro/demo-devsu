@@ -68,6 +68,14 @@ With the `local` profile (set in `compose.yaml`), Flyway also runs [`db/seed/R__
 
 The requests point to `localhost:8080`, and some use ids from a database of our own: replace them with the ids of your data, such as the [demo data](#demo-data).
 
+The API flows are also tested end to end with [Karate](https://github.com/karatelabs/karate), in `src/test/resources/karate`: a customer opens an account, moves money and gets the report, and the API rejects what the business does not allow. `KarateFlowTest` starts the app with its own database and runs every `.feature` file. They have their own Gradle task, which `./gradlew build` also runs. To run only them:
+
+```sh
+./gradlew karateTest
+```
+
+The report, with every request and response, is in `build/karate-reports/karate-summary.html`. In GitHub Actions they run in their own step, `Karate tests`, and the report is attached to every run as the `karate-report` artifact.
+
 ## Customer API
 
 The contract is [`api/customers.yaml`](api/customers.yaml) (OpenAPI). The build generates the Spring interface and the request and response classes from it, in `build/generated/openapi`. To change the API, edit the contract and run `./gradlew build`; never edit the generated code.
