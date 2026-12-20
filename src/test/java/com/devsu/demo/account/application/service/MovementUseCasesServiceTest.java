@@ -1,10 +1,10 @@
 package com.devsu.demo.account.application.service;
 
-import com.devsu.demo.account.application.cqrs.query.ListMovementsQuery;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.devsu.demo.account.application.cqrs.command.CreateMovementCommand;
+import com.devsu.demo.account.application.cqrs.query.ListMovementsQuery;
 import com.devsu.demo.account.application.dto.AccountPage;
 import com.devsu.demo.account.application.dto.MovementPage;
 import com.devsu.demo.account.application.exception.AccountNotFoundException;
@@ -118,6 +118,11 @@ class MovementUseCasesServiceTest {
 
         @Override
         public AccountPage findAll(Optional<UUID> customerId, int page, int size) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<Account> findAllByCustomerForUpdate(UUID customerId) {
             throw new UnsupportedOperationException();
         }
     }

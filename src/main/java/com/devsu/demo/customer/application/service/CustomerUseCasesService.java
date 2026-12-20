@@ -6,6 +6,7 @@ import com.devsu.demo.customer.application.cqrs.query.ListCustomersQuery;
 import com.devsu.demo.customer.application.dto.CustomerPage;
 import com.devsu.demo.customer.application.exception.CustomerNotFoundException;
 import com.devsu.demo.customer.application.mapper.PersonCommandMapper;
+import com.devsu.demo.customer.application.port.out.CustomerEventPublisherPort;
 import com.devsu.demo.customer.application.port.out.CustomerRepositoryPort;
 import com.devsu.demo.customer.application.port.out.PasswordHasherPort;
 import com.devsu.demo.customer.application.usecase.CustomerUseCases;
@@ -21,10 +22,13 @@ public class CustomerUseCasesService implements CustomerUseCases {
 
     private final CustomerRepositoryPort customers;
     private final PasswordHasherPort passwordHasher;
+    private final CustomerEventPublisherPort events;
 
-    public CustomerUseCasesService(CustomerRepositoryPort customers, PasswordHasherPort passwordHasher) {
+    public CustomerUseCasesService(
+            CustomerRepositoryPort customers, PasswordHasherPort passwordHasher, CustomerEventPublisherPort events) {
         this.customers = customers;
         this.passwordHasher = passwordHasher;
+        this.events = events;
     }
 
     @Override
@@ -60,6 +64,9 @@ public class CustomerUseCasesService implements CustomerUseCases {
             updated = updated.withPasswordHash(passwordHasher.hash(command.newPassword().get()));
         }
         customers.save(updated);
+        if (current.status() == CustomerStatus.ACTIVE && updated.status() == CustomerStatus.INACTIVE) {
+            events.customerDeactivated(updated.id());
+        }
         return updated;
     }
 

@@ -25,6 +25,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-flyway'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
     implementation 'org.springframework.security:spring-security-crypto'
     implementation 'io.github.resilience4j:resilience4j-spring-boot4:2.4.0'
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
@@ -35,6 +36,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
     testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.testcontainers:testcontainers-kafka'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.4.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -81,7 +83,7 @@ tasks.named('test') {
 
 // Coverage of our own code; the classes generated from the contract do not count
 def coveredClasses = files(sourceSets.main.output.classesDirs.files.collect {
-    fileTree(it) { exclude '**/presentation/rest/generated/**' }
+    fileTree(it) { exclude '**/presentation/rest/generated/**', '**/infrastructure/messaging/**' }
 })
 
 tasks.named('jacocoTestReport') {

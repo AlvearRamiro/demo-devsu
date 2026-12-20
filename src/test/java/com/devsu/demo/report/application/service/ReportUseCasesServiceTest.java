@@ -1,9 +1,9 @@
 package com.devsu.demo.report.application.service;
 
-import com.devsu.demo.report.application.cqrs.query.MovementReportQuery;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.devsu.demo.report.application.cqrs.query.MovementReportQuery;
 import com.devsu.demo.report.application.dto.AccountReport;
 import com.devsu.demo.report.application.dto.CustomerAccounts;
 import com.devsu.demo.report.application.dto.MovementReport;
